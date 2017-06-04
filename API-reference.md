@@ -73,7 +73,7 @@ auto bind_batch(Callable&& callable, Params&&... args);
 
 Wraps the given **callable** and parameters, which include a numeric range, in a **batch runnable** object and returns it. Any **batch runnables** invoked with `nova::call`, `nova::push`, or `nova::push_dependent` will be invoked as a set of **runnables**, each of which has a contiguous portion of the original range.
 
-`Params&&... args` must include a sequential pair of values that satisfy `std::is_integral` and represent, respectively, the start and end of the range to be split.
+`Params&&... args` must include a sequential pair of values that satisfy `std::is_integral` and represent, respectively, the start and end of the range to be split, and the first value in the pair must be the first parameter to satisfy `std::is_integral`.
 
 If the **runnable** must be captured, capture it with `auto`, i.e.:
 ```C++
