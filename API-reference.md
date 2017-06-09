@@ -8,7 +8,9 @@ _Currently under construction_
 * [`nova::bind_batch`](#novabind_batch)
 * [`nova::call`](#novacall)
 * [`nova::push`](#novapush)
-* [`nova::push_dependent`](#novapush_dependent)
+* [`nova::dependent`](#novadependent)
+* [`nova::to_main`](#novato_main)
+* [`nova::return_main`](#novareturn_main)
 * [`nova::dependency_token`](#novadependency_token)
 * [`nova::parallel_for`](#novaparallel_for)
 * [`nova::switch_to_main`](#novaswitch_to_main)
@@ -105,18 +107,64 @@ Queues the given **runnables** to be invoked on the thread pool and returns imme
 
 If `ToMain` is `true` the **runnables** will be invoked on the main thread, otherwise they may be invoked on any thread.
 
-## `nova::push_dependent`
+## `nova::dependent`
 
 ```C++
-template<bool ToMain = false, typename ... Runnables>
-void push_dependent(Runnables&&... runnables);
+struct dependent {};
 ```
 
-Queues the given **runnables** to be invoked on the thread pool and returns immediately. If the current invocation is synchronous (`nova::start_sync` or `nova::call`) it will be prevented from returning until the **runnables'** invocations have finished.
+A **control** that causes `nova::push`'s invokees to extend the lifetime of an active synchronous invocation, preventing that invocation from returning until all the invokees have returned.
 
-If `ToMain` is `true` the **runnables** will be invoked on the main thread, otherwise they may be invoked on any thread.
+Passed to `nova::push` as an optional template parameter:
+```C++
+nova::push(...); // Doesn't extend synchronous invocation.
+nova::push<nova::dependent>(...); // Extends synchronous invocation.
+```
 
-Under the hood this copies the `nova::dependency_token` attached to the currently running invocation and attaches the copies to the given **runnables**.
+Does nothing when passed to `nova::call`.
+
+## `nova::to_main`
+
+```C++
+struct to_main {};
+```
+
+A **control** that causes `nova::push`'s and `nova::call`'s invokees to be run on the main thread.
+
+Passed to `nova::push` or `nova::call` as an optional template parameter:
+```C++
+// Don't invoke on main thread:
+nova::push(...);
+nova::call(...);
+
+// Do invoke on main thread:
+nova::push<nova::to_main>(...);
+nova::call<nova::to_main>(...);
+```
+
+## `nova::return_main`
+
+```C++
+struct return_main {};
+```
+
+A **control** that causes `nova::call` to return to the main thread:
+
+```C++
+// May be on any thread
+...
+nova::call<nova::return_main>(...);
+// On main thread
+...
+```
+
+Passed to `nova::call` as an optional template parameter:
+```C++
+nova::call(...); // May return on any thread.
+nova::call<nova::return_main>(...); // Returns to main thread.
+```
+
+Does nothing when passed to `nova::push`.
 
 ## `nova::dependency_token`
 
