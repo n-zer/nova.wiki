@@ -92,7 +92,7 @@ void call(Runnables&&... runnables);
 Queues the given **runnables** to be invoked on the thread pool and returns once their invocations have all finished.
 
 If `Controls` contains `nova::to_main` the **runnables** will be invoked on the main thread, otherwise they may be invoked on any thread.
-If `Controls` contains `nova::from_main` control will be on the main thread when the call returns, otherwise it may be on any thread (regardless of what thread it was called from).
+If `Controls` contains `nova::return_main` control will be on the main thread when the call returns, otherwise it may be on any thread (regardless of what thread it was called from).
 
 Under the hood this attaches a `nova::dependency_token` to the **runnables** and uses the [Windows Fiber API](https://msdn.microsoft.com/en-us/library/windows/desktop/ms682661(v=vs.85).aspx) to suspend the current call stack and switch back to it when the `dependency_token`s expire.
 
@@ -210,5 +210,5 @@ void switch_to_main();
 
 A no-op that always returns to the main thread. Functionally (but not literally) equivalent to
 ```C++
-nova::call<false, true>();
+nova::call<nova::return_main>();
 ```
